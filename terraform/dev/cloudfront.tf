@@ -119,7 +119,7 @@ resource "aws_cloudfront_distribution" "workbc-cer" {
   aliases = ["careereducation-dev.workbc.ca"]
 
   viewer_certificate {
-    acm_certificate_arn = "arn:aws:acm:us-east-1:396067939651:certificate/f23125b0-5048-475f-9ac3-1c36fcab1e1b"
+    acm_certificate_arn = "arn:aws:acm:us-east-1:396067939651:certificate/bb47a19d-8da0-46e0-9b8a-3e32bade2f1e"
     ssl_support_method = "sni-only"
   }
 
