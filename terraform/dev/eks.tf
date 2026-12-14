@@ -212,8 +212,8 @@ resource "aws_iam_role_policy" "ses_mailer_policy" {
 				  "wafv2:UpdateIPSet"
 			  ],
 			  "Resource": [
-				  ${aws_wafv2_ip_set.tester_ipv4.arn},
-				  ${aws_wafv2_ip_set.tester_ipv6.arn}
+				  "${aws_wafv2_ip_set.tester_ipv4.arn}",
+				  "${aws_wafv2_ip_set.tester_ipv6.arn}"
 			  ]
 		  }
       ]
