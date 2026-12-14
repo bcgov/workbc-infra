@@ -1,4 +1,5 @@
-# cloudfront7.tf - IP self-service portal
+# cloudfront7.tf - IP Self-service Portal
+
 
 resource "aws_cloudfront_distribution" "webacl" {
 
@@ -9,7 +10,8 @@ resource "aws_cloudfront_distribution" "webacl" {
       http_port              = 80
       https_port             = 443
       origin_protocol_policy = "https-only"
-      origin_ssl_protocols = ["TLSv1.2"]
+      origin_ssl_protocols = [
+      "TLSv1.2"]
     }
 
     domain_name = "webacl.a55eb5-dev.stratus.cloud.gov.bc.ca"
@@ -21,22 +23,28 @@ resource "aws_cloudfront_distribution" "webacl" {
 	}
 	
   }
+  
+/*   origin {
+	domain_name = "workbc-bucket.s3.ca-central-1.amazonaws.com"
+	origin_id = "SDPR-Contents"
+	origin_access_control_id = aws_cloudfront_origin_access_control.oac.id
+  }
 
-/*  origin {
+	origin {
 	  domain_name = "workbc-bucket.s3.ca-central-1.amazonaws.com"
 	  origin_id = "Maintenance-Window"
 	  origin_access_control_id = aws_cloudfront_origin_access_control.oac.id
 	}
-
-  custom_error_response {
+	
+	custom_error_response {
       error_code = 403
-      response_page_path = "/indexwebacl.html"
+      response_page_path = "/indexmaintenance.html"
       response_code = 200
 	}*/
 
   enabled         = true
   is_ipv6_enabled = true
-  comment         = "IP Self-Service Portal"
+  comment         = "IP Self-service Portal"
 
   default_cache_behavior {
     allowed_methods = [
@@ -50,26 +58,21 @@ resource "aws_cloudfront_distribution" "webacl" {
     cached_methods = ["GET", "HEAD"]
 
     target_origin_id = random_integer.cf_origin_id.result
-
-    forwarded_values {
-      query_string = true
-
-      cookies {
-        forward = "all"
-      }
-    }
+	cache_policy_id = aws_cloudfront_cache_policy.custom.id
+    origin_request_policy_id = aws_cloudfront_origin_request_policy.custom.id
 
     viewer_protocol_policy = "redirect-to-https"
     min_ttl                = 0
-    default_ttl            = 3600
-    max_ttl                = 86400
+    default_ttl            = 86400
+    max_ttl                = 31536000
 	
     # SimpleCORS
     response_headers_policy_id = "60669652-455b-4ae9-85a4-c4c02393f86c"
+	
   }
 
 /*  ordered_cache_behavior {
-        path_pattern = "/indexwebacl.html"
+        path_pattern = "/getmedia/*"
         allowed_methods = [
         "DELETE",
         "GET",
@@ -79,7 +82,39 @@ resource "aws_cloudfront_distribution" "webacl" {
         "POST",
         "PUT"]
         cached_methods = ["GET", "HEAD"]
-        target_origin_id = "Maintenance-Window"
+	target_origin_id = "SDPR-Contents"
+	cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+	viewer_protocol_policy = "redirect-to-https"
+  }
+  
+    ordered_cache_behavior {
+        path_pattern = "/WorkBC-Template/*"
+        allowed_methods = [
+        "DELETE",
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "PATCH",
+        "POST",
+        "PUT"]
+        cached_methods = ["GET", "HEAD"]
+        target_origin_id = "SDPR-Contents"
+	cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+	viewer_protocol_policy = "redirect-to-https"
+  }
+
+    ordered_cache_behavior {
+        path_pattern = "/indexmaintenance.html"
+        allowed_methods = [
+        "DELETE",
+        "GET",
+        "HEAD",
+        "OPTIONS",
+        "PATCH",
+        "POST",
+        "PUT"]
+        cached_methods = ["GET", "HEAD"]
+        target_origin_id = "SDPR-Contents"
 	cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
 	viewer_protocol_policy = "redirect-to-https"
   }*/
@@ -95,12 +130,14 @@ resource "aws_cloudfront_distribution" "webacl" {
 
   tags = var.common_tags
   
-  aliases = ["dev-acl.workbc.ca"]
+  aliases = ["dev2.workbc.ca"]
 
   viewer_certificate {
-    acm_certificate_arn = "arn:aws:acm:us-east-1:396067939651:certificate/bb47a19d-8da0-46e0-9b8a-3e32bade2f1e"
+    acm_certificate_arn = "arn:aws:acm:us-east-1:396067939651:certificate/f23125b0-5048-475f-9ac3-1c36fcab1e1b"
     ssl_support_method = "sni-only"
   }
-  #web_acl_id = aws_wafv2_web_acl.webacl_cf.arn
+#  web_acl_id = aws_wafv2_web_acl.webacl_cf.arn
+  depends_on = [aws_cloudfront_cache_policy.custom, aws_cloudfront_origin_request_policy.custom]
+  
 }
 
