@@ -204,6 +204,17 @@ resource "aws_iam_role_policy" "ses_mailer_policy" {
 				  "kms:Decrypt"
 			  ],
 			  "Resource": "arn:aws:kms:${data.aws_region.current.id}:${data.aws_caller_identity.current.account_id}:key/*"
+		  },
+		  {
+			  "Effect": "Allow",
+			  "Action": [
+				  "wafv2:GetIPSet",
+				  "wafv2:UpdateIPSet"
+			  ],
+			  "Resource": [
+				  aws_wafv2_ip_set.tester_ipv4.arn,
+				  aws_wafv2_ip_set.tester_ipv6.arn
+			  ]
 		  }
       ]
   }
