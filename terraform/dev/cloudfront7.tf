@@ -130,7 +130,7 @@ resource "aws_cloudfront_distribution" "webacl" {
 
   tags = var.common_tags
   
-  aliases = ["dev2.workbc.ca"]
+  aliases = ["dev-acl.workbc.ca"]
 
   viewer_certificate {
     acm_certificate_arn = "arn:aws:acm:us-east-1:396067939651:certificate/f23125b0-5048-475f-9ac3-1c36fcab1e1b"
