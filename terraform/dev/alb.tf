@@ -74,7 +74,7 @@ resource "aws_lb_listener" "https_listener" {
 }
 
 resource "aws_lb_listener_certificate" "workbc" {
-  listener_arn    = aws_lb_listener.https.arn
+  listener_arn    = aws_lb_listener.https_listener.arn
   certificate_arn = "arn:aws:acm:ca-central-1:396067939651:certificate/9cd84164-8400-4f5b-9254-8afc76231069"
 }
 
