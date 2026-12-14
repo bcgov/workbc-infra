@@ -73,6 +73,11 @@ resource "aws_lb_listener" "https_listener" {
   }
 }
 
+resource "aws_lb_listener_certificate" "workbc" {
+  listener_arn    = aws_lb_listener.https.arn
+  certificate_arn = "arn:aws:acm:ca-central-1:396067939651:certificate/9cd84164-8400-4f5b-9254-8afc76231069"
+}
+
 resource "aws_lb_listener_rule" "healthcheck_fixed_response" {
   listener_arn = aws_lb_listener.https_listener.arn
   priority     = 10
