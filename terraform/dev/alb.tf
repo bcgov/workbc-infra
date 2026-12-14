@@ -73,6 +73,11 @@ resource "aws_lb_listener" "https_listener" {
   }
 }
 
+resource "aws_lb_listener_certificate" "workbc" {
+  listener_arn    = aws_lb_listener.https.arn
+  certificate_arn = "arn:aws:acm:ca-central-1:396067939651:certificate/9cd84164-8400-4f5b-9254-8afc76231069"
+}
+
 resource "aws_lb_listener_rule" "healthcheck_fixed_response" {
   listener_arn = aws_lb_listener.https_listener.arn
   priority     = 10
@@ -397,6 +402,48 @@ resource "aws_lb_listener_rule" "host_based_weighted_routing8" {
   condition {
     host_header {
       values = ["workbc-jb2-adm.*"]
+    }
+  }
+}
+
+# IP whitelisting self-service portal
+resource "aws_alb_target_group" "webacl" {
+  name                 = "webacl-target-group"
+  port                 = 30088
+  protocol             = "HTTP"
+  vpc_id               = data.aws_vpc.main.id
+  target_type          = "instance"
+  deregistration_delay = 30
+
+  health_check {
+    healthy_threshold   = "5"
+    interval            = "30"
+    protocol            = "HTTP"
+    matcher             = "200"
+    timeout             = "5"
+    path                = "/health"
+    unhealthy_threshold = "2"
+  }
+    
+  lifecycle {
+    create_before_destroy = true
+  }
+
+  tags = var.common_tags
+}
+
+resource "aws_lb_listener_rule" "host_based_weighted_routing9" {
+  listener_arn = aws_lb_listener.https_listener.arn
+  priority     = 70
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_alb_target_group.webacl.arn
+  }
+
+  condition {
+    host_header {
+      values = ["webacl.*"]
     }
   }
 }
