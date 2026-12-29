@@ -209,7 +209,7 @@ resource "aws_cloudfront_distribution" "workbc-main" {
   aliases = ["test.workbc.ca"]
 
   viewer_certificate {
-    acm_certificate_arn = "arn:aws:acm:us-east-1:318574063652:certificate/bb8f60b9-94ef-4597-9359-89633c6139c1"
+    acm_certificate_arn = "arn:aws:acm:us-east-1:318574063652:certificate/fe70ca24-7216-4e7f-a1c2-ea80070131b6"
     ssl_support_method = "sni-only"
   }
   web_acl_id = aws_wafv2_web_acl.webacl_cf.arn
